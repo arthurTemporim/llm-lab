@@ -46,7 +46,7 @@ Edit `modules/openwebui/.env` (created by `make create-envs` from `example.env`)
 | `ENABLE_OLLAMA_API` / `ENABLE_OPENAI_API` | `true` / `true` | Enable each connection type |
 | `WEBUI_ADMIN_EMAIL` / `WEBUI_ADMIN_NAME` | `${LAB_EMAIL}` / `${LAB_USER}` (global) | Admin created on the first start only |
 | `WEBUI_ADMIN_PASSWORD` | generated | Admin password |
-| `ENABLE_SIGNUP` | `true` | Allow new sign-ups. Only applies until the first-start admin is created: Open WebUI then turns sign-up off (re-enable it in Admin Settings) |
+| `ENABLE_SIGNUP` | `false` | Allow new sign-ups. Only applies until the first-start admin is created: Open WebUI then turns sign-up off (re-enable it in Admin Settings) |
 | `ENABLE_SIGNUP_PASSWORD_CONFIRMATION` | `false` | Ask to confirm the password on sign-up |
 | `ENABLE_LOGIN_FORM` | `true` | Show the login form |
 | `ENABLE_CODE_EXECUTION` | `true` | Code execution in chats |

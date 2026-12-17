@@ -21,9 +21,9 @@ Jupyter playground with LangChain and the Ollama integration.
 
 | What | Host (browser, CLI) | Inside the `lang` network |
 |---|---|---|
-| JupyterLab | http://localhost:8888 | http://notebooks:8888 |
+| JupyterLab | http://localhost:8888/?token=`JUPYTER_TOKEN` | http://notebooks:8888 |
 
-No token or password.
+The port listens on `127.0.0.1` only and asks for the token in `JUPYTER_TOKEN` (`.env`). From another machine, open an SSH tunnel: `ssh -L 8888:localhost:8888 <user>@<lab-host>`, then http://localhost:8888.
 
 ## Quick start
 
@@ -40,7 +40,8 @@ Edit `modules/notebooks/.env` (created by `make create-envs` from `example.env`)
 
 | Variable | Default | Description |
 |---|---|---|
-| `NOTEBOOKS_PORT` | `8888` | Host port |
+| `NOTEBOOKS_PORT` | `8888` | Host port (bound to `127.0.0.1`) |
+| `JUPYTER_TOKEN` | generated | Login token |
 
 Python packages are in `modules/notebooks/requirements.txt` (`numpy`, `pandas`, `langchain`, `langchain-ollama`). Edit it and run `make build`.
 
@@ -77,5 +78,5 @@ make build             # rebuild after changing requirements.txt
 
 ## Notes
 
-* Runs **without a token**, so keep the port on your machine only.
+* Protected by a token and bound to localhost: a notebook runs arbitrary code, so it must not be open to the LAN.
 * The base image is pinned to a dated tag, so rebuilds are reproducible. To upgrade, pick a newer dated tag on quay.io.
