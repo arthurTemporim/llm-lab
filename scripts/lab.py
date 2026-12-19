@@ -6,7 +6,7 @@ Python 3.9+, standard library only.
 
 Ex: ./scripts/lab.py init                          # env files + common-services + ollama + models
     ./scripts/lab.py init --modules all            # every module
-    ./scripts/lab.py init --modules litellm,hatchet --host 192.168.15.102
+    ./scripts/lab.py init --modules litellm,hatchet --host 192.168.1.50
     ./scripts/lab.py configure                     # env files only, nothing is started
     ./scripts/lab.py gpu --dry-run                 # show the GPUs and the card vLLM/Docling would use
     ./scripts/lab.py hatchet-token --force         # new worker token (after changing LAB_PUBLIC_HOST)

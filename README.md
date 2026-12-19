@@ -111,7 +111,7 @@ make init
 
 ```sh
 make init ARGS="--modules all"                                  # core (default), all, or a comma list
-make init ARGS="--modules litellm,hatchet --host 192.168.15.102"
+make init ARGS="--modules litellm,hatchet --host 192.168.1.50"
 ```
 
 Other options: `--no-pull` (skip model pulls), `--gpu 0|1`. If `hatchet` is selected, its worker token is created automatically.
