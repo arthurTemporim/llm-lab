@@ -14,7 +14,7 @@ Durable task queue and workflow engine: workers register tasks and workflows ove
 
 ## What it is used for
 
-* One shared workflow engine for lab projects (for example gollum's document parsing): retries, concurrency limits, fan-out and run history without a queue in every project.
+* One shared workflow engine for lab projects (for example an app's document parsing): retries, concurrency limits, fan-out and run history without a queue in every project.
 * Dashboard to see runs, inputs, outputs, logs and failures, and to re-run tasks.
 * Workers run anywhere (on the `lang` network or another machine on the LAN) and call the lab's models and services (`litellm`, `docling`, `ollama`) from their tasks.
 
@@ -77,7 +77,7 @@ Edit `modules/hatchet/.env` (created by `make create-envs` from `example.env`), 
 | Direction | Module | How |
 |---|---|---|
 | Depends on | `common-services` | Postgres database `hatchet` (in `POSTGRES_DATABASES`) |
-| Used by | Workers and clients (for example gollum) | gRPC `hatchet-lite:7077` on the `lang` network or `<HATCHET_PUBLIC_HOST>:7077`, with `HATCHET_CLIENT_TOKEN` |
+| Used by | Workers and clients of your apps | gRPC `hatchet-lite:7077` on the `lang` network or `<HATCHET_PUBLIC_HOST>:7077`, with `HATCHET_CLIENT_TOKEN` |
 
 ## Storage
 

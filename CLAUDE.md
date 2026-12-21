@@ -54,6 +54,7 @@ Follow the module pattern; look at an existing module before adding or editing o
 - `modules/common-services/.env` is the global env file: the Makefile loads it before every module's `.env`. Reference shared values as `${VAR}` (e.g. `DATABASE_URL=${POSTGRES_URL}/<db>`), never copy them. Passwords use `CHANGE_ME_PASSWORD`, secrets `CHANGE_ME` (`scripts/generate_secrets.sh`).
 - Adding a module also means updating the `Makefile` `MODULES` list and the docs listed above (doc map in `docs/CONVENTIONS.md`).
 - Docs and comments are in English.
+- This repo is public and generic. Never commit a real deployment's details: LAN IPs, domains, hostnames, reverse-proxy or monitoring config, or the private projects that consume the lab. Use placeholders (`192.168.1.50`, `example.com`, `<LAB_PUBLIC_HOST>`); those details belong in the operator's private infra repo.
 
 ## Constraints
 
