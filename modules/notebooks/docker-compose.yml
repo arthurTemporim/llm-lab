@@ -13,12 +13,12 @@ services:
       - NB_GID=100
       - CHOWN_HOME=yes
     ports:
-      - "${NOTEBOOKS_PORT:-8888}:8888"
+      - "127.0.0.1:${NOTEBOOKS_PORT:-8888}:8888"
     volumes:
       - ./notebooks:/home/jupyter
     working_dir: /home/jupyter
-    # No token: keep this port local
-    command: "start-notebook.sh --NotebookApp.token="
+    # Token from .env (JUPYTER_TOKEN); port bound to localhost: from another machine use an SSH tunnel
+    command: "start-notebook.sh --ServerApp.token=${JUPYTER_TOKEN}"
     networks:
       - lang
 

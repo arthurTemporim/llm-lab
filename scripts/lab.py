@@ -41,6 +41,7 @@ SUMMARY = {
     "langfuse": ("LANGFUSE_PORT", "", ("LANGFUSE_INIT_USER_EMAIL", "LANGFUSE_INIT_USER_PASSWORD")),
     "langflow": ("LANGFLOW_PORT", "", ("LANGFLOW_SUPERUSER", "LANGFLOW_SUPERUSER_PASSWORD")),
     "hatchet": ("HATCHET_PORT", "", ("ADMIN_EMAIL", "ADMIN_PASSWORD")),
+    "temporal": ("TEMPORAL_UI_PORT", "", "no login"),
     "notebooks": ("NOTEBOOKS_PORT", "", "no login"),
     "docling": ("DOCLING_PORT", "/ui", "no login"),
     "ollama": ("OLLAMA_PORT", "", "API, no login"),

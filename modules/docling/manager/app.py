@@ -36,6 +36,9 @@ MAX_RETRIES = env_int("DOCLING_MANAGER_MAX_RETRIES", 2)
 CONCURRENCY = env_int("DOCLING_MANAGER_CONCURRENCY", 2)
 SYNC_WAIT = env_int("DOCLING_MANAGER_SYNC_WAIT", 1800)
 RESULT_TTL = env_int("DOCLING_MANAGER_RESULT_TTL", 3600)
+# Worker CPU (% of one core) that counts as activity. Web UI conversions run inside the worker
+# without going through the manager, so this is how the manager sees them.
+BUSY_CPU = env_int("DOCLING_MANAGER_BUSY_CPU", 20)
 API_KEY = os.environ.get("DOCLING_SERVE_API_KEY") or None
 POLL_INTERVAL = 1
 STOP_GRACE = 10  # seconds docker waits before killing the worker on stop/restart
@@ -44,6 +47,9 @@ STOP_GRACE = 10  # seconds docker waits before killing the worker on stop/restar
 JOB_PATH = re.compile(r"^/v1/(convert|chunk/[A-Za-z0-9_-]+)/(file|source)(/async)?$")
 # Hop-by-hop headers, not forwarded by the proxy
 HOP_HEADERS = {"host", "connection", "keep-alive", "transfer-encoding", "te", "upgrade", "content-length"}
+# GET responses kept in memory and served while the worker is stopped, so clients that poll them
+# do not wake it. Refreshed whenever they are requested while the worker is up.
+CACHED_PATHS = {"/version", "/openapi.json"}
 
 logging.basicConfig(
     level=os.environ.get("DOCLING_MANAGER_LOG_LEVEL", "INFO").upper(),
@@ -98,6 +104,9 @@ class Worker:
         self.busy = 0  # running jobs and proxied requests
         self.held = False  # POST /manager/start: never stop on idle
         self.last_activity = time.monotonic()
+        self.last_wake: tuple[str, float] | None = None  # (what started the worker, when)
+        self.cpu: float | None = None  # worker CPU at the last check, % of one core
+        self._cpu_sample: tuple[int, int, float] | None = None  # (generation, CPU ns, monotonic)
 
     async def _docker(self, action: str, **params) -> None:
         r = await docker.post(f"/containers/{WORKER}/{action}", params=params)
@@ -111,15 +120,19 @@ class Worker:
         r.raise_for_status()
         return r.json()["State"]["Status"]  # created | running | exited | restarting | ...
 
-    async def ensure(self) -> int:
-        """Start the worker if needed, wait until it is healthy, return its generation."""
+    async def ensure(self, reason: str) -> int:
+        """Start the worker if needed, wait until it is healthy, return its generation.
+
+        `reason` says what needs the worker; it is logged and shown in /manager/status.
+        """
         async with self.lock:
             if self.ready and await self.state() == "running":
                 return self.generation
             self.ready = False
-            log.info("starting %s", WORKER)
+            log.info("starting %s for %s", WORKER, reason)
             await self._docker("start")
             self.generation += 1
+            self.last_wake = (reason, time.monotonic())
             deadline = time.monotonic() + START_TIMEOUT
             while True:
                 if await self.state() != "running":
@@ -146,15 +159,44 @@ class Worker:
             await self._docker("restart", t=STOP_GRACE)
             self.generation += 1
 
-    async def stop_if_idle(self, now: bool = False) -> None:
-        def idle() -> bool:
-            waited = now or time.monotonic() - self.last_activity >= IDLE_TIMEOUT
-            return not self.held and not self.busy and not pending() and waited
+    def keep_reason(self, now: bool = False) -> str | None:
+        """Why the worker must stay up, or None when it may stop (`now`: skip the idle timeout)."""
+        if self.held:
+            return "held by POST /manager/start"
+        if self.busy:
+            return f"{self.busy} job(s) or request(s) running"
+        if pending():
+            return f"{pending()} job(s) queued"
+        idle = time.monotonic() - self.last_activity
+        if not now and idle < IDLE_TIMEOUT:
+            return f"last activity {idle:.0f}s ago"
+        return None
 
-        if not idle():
+    async def sample_cpu(self) -> None:
+        """Count the worker's own CPU use as activity (web UI conversions bypass the manager)."""
+        r = await docker.get(f"/containers/{WORKER}/stats", params={"stream": "false", "one-shot": "true"})
+        r.raise_for_status()
+        usage = r.json().get("cpu_stats", {}).get("cpu_usage", {}).get("total_usage")
+        t = time.monotonic()
+        if usage is None:
+            self.cpu = self._cpu_sample = None
+            return
+        prev, self._cpu_sample = self._cpu_sample, (self.generation, usage, t)
+        # No baseline yet, or the worker was (re)started since: wait for the next sample
+        if prev is None or prev[0] != self.generation or usage < prev[1]:
+            return
+        self.cpu = round((usage - prev[1]) / ((t - prev[2]) * 1e9) * 100, 1)
+        if self.cpu >= BUSY_CPU:
+            self.last_activity = t
+
+    async def stop_if_idle(self, now: bool = False) -> None:
+        reason = self.keep_reason(now)
+        if reason:
+            if self.ready:
+                log.debug("%s stays up: %s", WORKER, reason)
             return
         async with self.lock:
-            if not idle():
+            if self.keep_reason(now):
                 return
             if await self.state() != "running":
                 self.ready = False
@@ -219,7 +261,7 @@ async def run(job: Job) -> None:
     while True:
         gen = None
         try:
-            gen = await worker.ensure()
+            gen = await worker.ensure(f"job {job.id}")
             await attempt(job)
             job.status = "success"
             return
@@ -264,6 +306,10 @@ async def housekeeping() -> None:
     while True:
         await asyncio.sleep(5)
         try:
+            if await worker.state() == "running":
+                await worker.sample_cpu()
+            else:
+                worker.cpu = worker._cpu_sample = None
             await worker.stop_if_idle()
         except Exception as e:
             log.error("idle check failed: %s", e)
@@ -348,6 +394,10 @@ async def status(request: Request):
         "busy": worker.busy,
         "idle_seconds": round(time.monotonic() - worker.last_activity),
         "idle_timeout": IDLE_TIMEOUT,
+        "worker_cpu": worker.cpu,
+        "last_wake": None
+        if worker.last_wake is None
+        else {"reason": worker.last_wake[0], "seconds_ago": round(time.monotonic() - worker.last_wake[1])},
     }
 
 
@@ -356,7 +406,7 @@ async def start(request: Request):
     check_key(request)
     worker.held = True
     try:
-        await worker.ensure()
+        await worker.ensure("POST /manager/start")
     except WorkerError as e:
         raise HTTPException(503, str(e))
     return await status(request)
@@ -422,37 +472,64 @@ async def submit(rest: str, request: Request):
     return take_result(job)
 
 
+class ProxiedResponse(StreamingResponse):
+    """Streams a worker response and always closes it, even when the client goes away."""
+
+    def __init__(self, res: httpx.Response):
+        headers = {k: v for k, v in res.headers.items() if k.lower() not in HOP_HEADERS - {"content-length"}}
+        super().__init__(res.aiter_raw(), res.status_code, headers=headers)
+        self.upstream = res
+
+    async def __call__(self, scope, receive, send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            await self.upstream.aclose()
+
+
+cache: dict[str, tuple[bytes, str]] = {}  # CACHED_PATHS: path -> (body, content type)
+
+
 @app.api_route("/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"])
 async def proxy(request: Request):
-    """Everything else (UI, OpenAPI docs, capabilities...) goes to the worker, started on demand."""
+    """Everything else (UI, OpenAPI docs, version...) goes to the worker, started on demand.
+
+    A request holds the worker only until its response headers arrive: a stream left open by an
+    idle web UI tab does not keep the worker, and its VRAM, up.
+    """
+    path = request.url.path
+    cacheable = request.method == "GET" and path in CACHED_PATHS
+    if cacheable and path in cache and not worker.ready:
+        body, content_type = cache[path]
+        return Response(body, media_type=content_type)
+
+    client = request.client.host if request.client else "unknown"
+    res = None
     worker.busy += 1
-
-    def release() -> None:
-        worker.busy -= 1
-        worker.last_activity = time.monotonic()
-
     try:
-        await worker.ensure()
+        await worker.ensure(f"{request.method} {path} from {client}")
         req = worker_http.build_request(
             request.method,
-            request.url.path,
+            path,
             params=request.query_params,
             headers={k: v for k, v in request.headers.items() if k.lower() not in HOP_HEADERS},
             content=await request.body(),
         )
         res = await worker_http.send(req, stream=True)
+        if cacheable:
+            await res.aread()
     except (WorkerError, httpx.HTTPError) as e:
-        release()
-        return JSONResponse({"detail": f"docling worker unavailable: {e}"}, 503)
-
-    async def body():
-        # finally also runs when the client disconnects, so busy never leaks
-        try:
-            async for chunk in res.aiter_raw():
-                yield chunk
-        finally:
+        if res is not None:
             await res.aclose()
-            release()
+        return JSONResponse({"detail": f"docling worker unavailable: {e}"}, 503)
+    finally:
+        # Also runs when the client disconnects or the request is cancelled, so busy never leaks
+        worker.busy -= 1
+        worker.last_activity = time.monotonic()
 
-    headers = {k: v for k, v in res.headers.items() if k.lower() not in HOP_HEADERS - {"content-length"}}
-    return StreamingResponse(body(), res.status_code, headers=headers)
+    if cacheable:
+        content_type = res.headers.get("content-type", "application/json")
+        if res.status_code == 200:
+            cache[path] = (res.content, content_type)
+        return Response(res.content, res.status_code, media_type=content_type)
+    return ProxiedResponse(res)
