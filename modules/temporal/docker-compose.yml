@@ -1,0 +1,104 @@
+# Temporal: durable workflow engine (single server process with all four services) and its
+# web UI, on the shared postgres (databases "temporal" and "temporal_visibility", created by
+# `make databases`). Start common-services first.
+# Every `up` runs two one-shot jobs: temporal-schema (creates or upgrades the schema) before the
+# server, and temporal-namespace (creates the missing namespaces) after it.
+services:
+  # One-shot: creates the schema on the first run and applies new versions after an image
+  # upgrade. Safe to re-run: setup-schema skips a database that already has a schema.
+  temporal-schema:
+    image: temporalio/admin-tools:1.32.4
+    container_name: temporal-schema
+    restart: "no"
+    env_file: .env
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        schema=/etc/temporal/schema/postgresql/v12
+        for pair in "$$DBNAME:temporal" "$$VISIBILITY_DBNAME:visibility"; do
+          db=$${pair%%:*}; dir=$${pair##*:}
+          sql="temporal-sql-tool --plugin postgres12 --ep $$POSTGRES_SEEDS -p $$DB_PORT -u $$POSTGRES_USER --pw $$POSTGRES_PWD --db $$db"
+          $$sql setup-schema -v 0.0
+          $$sql update-schema -d $$schema/$$dir/versioned
+          echo "[temporal-schema] $$db: schema up to date"
+        done
+    networks:
+      - lang
+
+  temporal:
+    image: temporalio/server:1.32.4
+    container_name: temporal
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      temporal-schema:
+        condition: service_completed_successfully
+    volumes:
+      - ./dynamicconfig.yaml:/etc/temporal/config/dynamicconfig/docker.yaml:ro
+    ports:
+      # gRPC frontend: SDK clients and workers on the LAN connect here (no auth, see README)
+      - "${TEMPORAL_PORT:-7233}:7233"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "7233"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - lang
+
+  # One-shot: creates each namespace in TEMPORAL_NAMESPACES that does not exist yet
+  temporal-namespace:
+    image: temporalio/admin-tools:1.32.4
+    container_name: temporal-namespace
+    restart: "no"
+    env_file: .env
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    depends_on:
+      temporal:
+        condition: service_healthy
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        until temporal operator cluster health >/dev/null 2>&1; do sleep 2; done
+        for ns in $$TEMPORAL_NAMESPACES; do
+          if temporal operator namespace describe --namespace "$$ns" >/dev/null 2>&1; then
+            echo "[temporal-namespace] $$ns: exists"
+          else
+            temporal operator namespace create --namespace "$$ns" --retention "$$TEMPORAL_NAMESPACE_RETENTION"
+            echo "[temporal-namespace] $$ns: created"
+          fi
+        done
+    networks:
+      - lang
+
+  temporal-ui:
+    image: temporalio/ui:2.60.1
+    container_name: temporal-ui
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      # The UI reads TEMPORAL_UI_PORT as its own listen port; the .env one is the host port
+      TEMPORAL_UI_PORT: 8080
+    depends_on:
+      temporal:
+        condition: service_healthy
+    ports:
+      # 8080 in the container; the host's 8080 is localai
+      - "${TEMPORAL_UI_PORT:-8233}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - lang
+
+networks:
+  lang:
+    external: true

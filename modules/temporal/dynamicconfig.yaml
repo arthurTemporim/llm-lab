@@ -1,0 +1,6 @@
+# Temporal dynamic config, mounted read-only into the server and reloaded without a restart.
+# Keys: https://github.com/temporalio/temporal/blob/main/common/dynamicconfig/constants.go
+# The server refuses to start without this file.
+limit.maxIDLength:
+  - value: 255
+    constraints: {}

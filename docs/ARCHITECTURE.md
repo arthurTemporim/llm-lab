@@ -17,6 +17,7 @@ flowchart TB
         llm["litellm"]
         lf["langfuse"]
         ht["hatchet"]
+        tp["temporal"]
     end
     subgraph L2["Inference"]
         oll["ollama"]
@@ -40,7 +41,7 @@ flowchart TB
 |---|---|---|
 | Foundation | `common-services` | Creates the network. Provides database, cache/queues and object storage. |
 | Inference | `ollama`, `localai`, `vllm`, `docling` | Load models and serve completions, embeddings and document conversion over HTTP. |
-| Gateway & observability | `litellm`, `langfuse`, `hatchet` | One API in front of many backends; traces, prompts and evals; durable workflows that call the backends. |
+| Gateway & observability | `litellm`, `langfuse`, `hatchet`, `temporal` | One API in front of many backends; traces, prompts and evals; durable workflows that call the backends. |
 | Interfaces | `openwebui`, `langflow`, `notebooks` | Chat, visual flows and code experiments. |
 
 Lower layers never depend on higher ones. A module may skip layers.
@@ -71,6 +72,7 @@ flowchart LR
     lf["langfuse"] --> cs
     llm -. optional callback .-> lf
     ht["hatchet"] --> cs
+    tp["temporal"] --> cs
 ```
 
 Solid arrows are hard dependencies (the module fails to start without them). Dotted arrows are runtime: the module starts, but features fail until the target is up.
@@ -87,7 +89,7 @@ Compose `depends_on` only works inside a project. Order across modules comes fro
 
 **Document conversion.** A client uploads a file to `docling` (`/v1/convert/file`, or the async variant for long documents) and gets Markdown back. `docling` is a manager that queues the job (at most `DOCLING_MANAGER_CONCURRENCY` at once, so many clients share one capped converter). It starts `docling-worker` (docling-serve) through the Docker socket if it is stopped and runs the job on it. If the worker crashes, fails the task or gets stuck, the manager restarts it and retries. After `DOCLING_MANAGER_IDLE_TIMEOUT` seconds without work it stops the worker, freeing its RAM and VRAM.
 
-**Workflow execution.** A client triggers a workflow through `hatchet-lite` (REST or gRPC). Hatchet stores the run in Postgres and dispatches its tasks over gRPC to workers registered with a token, retrying failed tasks. Workers run outside the lab or on the `lang` network and call `litellm`, `docling` or `ollama` from their tasks.
+**Workflow execution.** A client triggers a workflow through `hatchet-lite` (REST or gRPC). Hatchet stores the run in Postgres and dispatches its tasks over gRPC to workers registered with a token, retrying failed tasks. Workers run outside the lab or on the `lang` network and call `litellm`, `docling` or `ollama` from their tasks. **Temporal** works the same way with workflows written as code: a client starts a workflow on `temporal:7233`, the server records each step in Postgres and hands tasks to workers polling a task queue, so a run resumes after a worker or server crash.
 
 **RAG.** Documents are split, embedded with an Ollama embedding model and stored in a vector store (in-memory in the example notebook, or pgvector in Postgres). A query is embedded, matched, and the context plus question goes to the LLM.
 
@@ -107,10 +109,11 @@ Compose `depends_on` only works inside a project. Order across modules comes fro
 | Prometheus data, generated LiteLLM config | `litellm` named volumes |
 | ClickHouse data | `langfuse` named volumes |
 | Hatchet keys and client config (runs are in Postgres) | `hatchet` named volume |
+| Temporal histories and visibility | Postgres only (no volume) |
 
 Named volumes are prefixed with the Compose project (folder) name. They survive `docker compose down`; only `down -v` removes them.
 
-**Databases:** `langflow`, `langfuse`, `litellm` and `hatchet` (listed in `POSTGRES_DATABASES`) are created, with `vector`, by `scripts/create_databases.sh` whenever `make common-services` runs. It is idempotent.
+**Databases:** `langflow`, `langfuse`, `litellm`, `hatchet`, `temporal` and `temporal_visibility` (listed in `POSTGRES_DATABASES`) are created, with `vector`, by `scripts/create_databases.sh` whenever `make common-services` runs. It is idempotent.
 
 ## Ports
 
