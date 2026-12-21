@@ -82,6 +82,7 @@ Image versions are pinned in each `docker-compose.yml` or `Dockerfile` (Langfuse
 | Image in a Dockerfile (langflow, notebooks, the docling manager) | Edit, then `docker compose up -d --build` |
 | Langfuse | Change the version, pull and restart; migrations run automatically. Check the ClickHouse version it supports first. |
 | Hatchet | Change the tag, pull and restart; migrations run at start. Keep worker SDK versions compatible. |
+| Temporal | One minor version at a time; change the server and admin-tools tags together, then `make temporal` (`temporal-schema` upgrades the schema before the server starts). |
 | Postgres major version | Needs `pg_dumpall` and a restore |
 
 ## Integrations

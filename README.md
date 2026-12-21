@@ -15,6 +15,7 @@
 [![LiteLLM](https://img.shields.io/badge/LiteLLM-2563EB)](modules/litellm)
 [![Langfuse](https://img.shields.io/badge/Langfuse-0F172A)](modules/langfuse)
 [![Hatchet](https://img.shields.io/badge/Hatchet-6366F1)](modules/hatchet)
+[![Temporal](https://img.shields.io/badge/Temporal-141414?logo=temporal&logoColor=white)](modules/temporal)
 [![PostgreSQL + pgvector](https://img.shields.io/badge/Postgres_%2B_pgvector-4169E1?logo=postgresql&logoColor=white)](modules/common-services)
 [![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)](modules/common-services)
 [![Garage](https://img.shields.io/badge/Garage-FF9329?logoColor=white)](modules/common-services)
@@ -55,6 +56,7 @@ A self-hosted, modular lab to try LLM models, tools and services on your own mac
 | `litellm` | Unified LLM gateway with metrics |
 | `langfuse` | LLM observability: traces, prompts, evals |
 | `hatchet` | Durable task queue and workflow engine with a dashboard |
+| `temporal` | Durable workflow engine (workflows as code) with a web UI |
 
 Details are in [docs/MODULES.md](docs/MODULES.md).
 
@@ -82,6 +84,8 @@ Default host ports (each is a `*_PORT` variable in the module's `.env`). From an
 | `langfuse-clickhouse` | internal | `25.12` | [langfuse](modules/langfuse/README.md) |
 | `hatchet-lite` (dashboard) | http://localhost:8889 | `v0.114.2` | [hatchet](modules/hatchet/README.md) |
 | `hatchet-lite` (gRPC for workers) | `localhost:7077` | `v0.114.2` | [hatchet](modules/hatchet/README.md) |
+| `temporal` (gRPC for clients and workers) | `localhost:7233` | `temporalio/server:1.32.4` | [temporal](modules/temporal/README.md) |
+| `temporal-ui` | http://localhost:8233 | `temporalio/ui:2.60.1` | [temporal](modules/temporal/README.md) |
 
 ## How it fits together
 

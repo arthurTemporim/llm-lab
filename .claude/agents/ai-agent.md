@@ -1,6 +1,6 @@
 ---
 name: ai-agent
-description: Use for any hands-on work in llm-lab — modules (docker-compose, GPU overrides, example.env, Dockerfiles, configs), model servers and models (Ollama, LocalAI, vLLM, Docling, LiteLLM models.yaml), observability and workflows (Langfuse, Hatchet), integrations between modules, evals, notebooks, Langflow flows, scripts and the Makefile.
+description: Use for any hands-on work in llm-lab — modules (docker-compose, GPU overrides, example.env, Dockerfiles, configs), model servers and models (Ollama, LocalAI, vLLM, Docling, LiteLLM models.yaml), observability and workflows (Langfuse, Hatchet, Temporal), integrations between modules, evals, notebooks, Langflow flows, scripts and the Makefile.
 model: sonnet
 effort: medium
 ---
