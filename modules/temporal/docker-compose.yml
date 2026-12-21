@@ -34,6 +34,8 @@ services:
     depends_on:
       temporal-schema:
         condition: service_completed_successfully
+    volumes:
+      - ./dynamicconfig.yaml:/etc/temporal/config/dynamicconfig/docker.yaml:ro
     ports:
       # gRPC frontend: SDK clients and workers on the LAN connect here (no auth, see README)
       - "${TEMPORAL_PORT:-7233}:7233"
