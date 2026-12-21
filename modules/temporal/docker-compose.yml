@@ -5,7 +5,7 @@
 # server, and temporal-namespace (creates the missing namespaces) after it.
 services:
   # One-shot: creates the schema on the first run and applies new versions after an image
-  # upgrade. Safe to re-run: setup-schema fails harmlessly when the schema already exists.
+  # upgrade. Safe to re-run: setup-schema skips a database that already has a schema.
   temporal-schema:
     image: temporalio/admin-tools:1.32.4
     container_name: temporal-schema
@@ -19,9 +19,9 @@ services:
         for pair in "$$DBNAME:temporal" "$$VISIBILITY_DBNAME:visibility"; do
           db=$${pair%%:*}; dir=$${pair##*:}
           sql="temporal-sql-tool --plugin postgres12 --ep $$POSTGRES_SEEDS -p $$DB_PORT -u $$POSTGRES_USER --pw $$POSTGRES_PWD --db $$db"
-          $$sql setup-schema -v 0.0 >/dev/null 2>&1 && echo "[temporal-schema] $$db: created" || true
+          $$sql setup-schema -v 0.0
           $$sql update-schema -d $$schema/$$dir/versioned
-          echo "[temporal-schema] $$db: up to date"
+          echo "[temporal-schema] $$db: schema up to date"
         done
     networks:
       - lang
@@ -82,6 +82,8 @@ services:
     env_file: .env
     environment:
       TEMPORAL_ADDRESS: temporal:7233
+      # The UI reads TEMPORAL_UI_PORT as its own listen port; the .env one is the host port
+      TEMPORAL_UI_PORT: 8080
     depends_on:
       temporal:
         condition: service_healthy
