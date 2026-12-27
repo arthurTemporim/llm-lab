@@ -7,7 +7,7 @@ OpenAI-compatible gateway in front of Ollama, LocalAI and cloud providers, with 
 | | |
 |---|---|
 | Documentation | [LiteLLM](https://docs.litellm.ai/) |
-| Image | `ghcr.io/berriai/litellm:v1.106.5`, `prom/prometheus:v3.15.1` |
+| Image | `ghcr.io/berriai/litellm:v1.115.1`, `prom/prometheus:v3.17.0` |
 | Container(s) | `litellm`, `litellm-init` (one-shot), `litellm-prometheus` |
 | GPU | Not used |
 | Make target | `make litellm` |

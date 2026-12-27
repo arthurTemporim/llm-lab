@@ -76,7 +76,7 @@ services:
       - lang
 
   temporal-ui:
-    image: temporalio/ui:2.60.1
+    image: temporalio/ui:2.61.0
     container_name: temporal-ui
     restart: unless-stopped
     env_file: .env

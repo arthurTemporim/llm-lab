@@ -7,7 +7,7 @@ ChatGPT-style web UI with RAG, web search, code execution and image generation.
 | | |
 |---|---|
 | Documentation | [Open WebUI](https://docs.openwebui.com/) |
-| Image | `ghcr.io/open-webui/open-webui:v0.12.4` (GPU: `v0.12.4-cuda`) |
+| Image | `ghcr.io/open-webui/open-webui:v0.14.3` (GPU: `v0.14.3-cuda`) |
 | Container(s) | `openwebui` |
 | GPU | Optional, for local embeddings (`docker-compose.gpu.yml`, added automatically) |
 | Make target | `make openwebui` |
