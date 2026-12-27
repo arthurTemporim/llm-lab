@@ -2,9 +2,12 @@ services:
   # One-shot: writes config.yaml from the Ollama models and models.yaml, then exits.
   # Runs again at every `up` (`make litellm`), so newly pulled models are picked up.
   litellm-init:
-    image: ghcr.io/berriai/litellm:v1.106.5
+    image: ghcr.io/berriai/litellm:v1.115.1
     container_name: litellm-init
     restart: "no"
+    # The image runs as nonroot (65532) since v1.11x, but the litellm-config volume is
+    # root-owned: the one-shot generator writes config.yaml as root, litellm reads it.
+    user: "0:0"
     env_file: .env
     entrypoint: ["python3", "/opt/llm-lab/generate_config.py"]
     volumes:
@@ -15,7 +18,7 @@ services:
       - lang
 
   litellm:
-    image: ghcr.io/berriai/litellm:v1.106.5
+    image: ghcr.io/berriai/litellm:v1.115.1
     container_name: litellm
     restart: unless-stopped
     env_file: .env
@@ -37,7 +40,7 @@ services:
       - lang
 
   litellm-prometheus:
-    image: prom/prometheus:v3.15.1
+    image: prom/prometheus:v3.17.0
     container_name: litellm-prometheus
     restart: unless-stopped
     command:

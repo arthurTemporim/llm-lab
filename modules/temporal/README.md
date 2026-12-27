@@ -7,7 +7,7 @@ Durable workflow engine: workers run workflows and activities written in code, a
 | | |
 |---|---|
 | Documentation | [Temporal](https://docs.temporal.io), [self-hosted guide](https://docs.temporal.io/self-hosted-guide), [UI server env vars](https://docs.temporal.io/references/web-ui-environment-variables) |
-| Image | `temporalio/server:1.32.4`, `temporalio/admin-tools:1.32.4`, `temporalio/ui:2.60.1` |
+| Image | `temporalio/server:1.32.4`, `temporalio/admin-tools:1.32.4`, `temporalio/ui:2.61.0` |
 | Container(s) | `temporal`, `temporal-ui`, one-shot `temporal-schema` and `temporal-namespace` |
 | GPU | Not used |
 | Make target | `make temporal` |

@@ -53,6 +53,7 @@ Every entry points at the Ollama server and retries twice (`num_retries: 2`). Th
 | Model | LiteLLM route | `mode` | `num_ctx` | `max_tokens` | `timeout` | `keep_alive` |
 |---|---|---|---|---|---|---|
 | `gemma4:12b` | `ollama_chat/` | chat | 16384 | 8192 | 300 s | 15m |
+| `gemma4:12b-chat` (alias, `extra_models`) | `ollama_chat/` | chat | 16384 | 8192 | 300 s | 15m |
 | `qwen3-vl:8b` | `ollama_chat/` | chat | 16384 | 8192 | 300 s | 3m |
 | `lfm2.5:8b` | `ollama_chat/` | chat | 16384 | 8192 | 300 s | 5m |
 | `llama3.2:3b` | `ollama_chat/` | chat | 16384 | 4096 | 300 s | 5m |
@@ -80,7 +81,7 @@ curl http://localhost:4000/v1/chat/completions \
   -d '{"model":"gemma4:12b","messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-Reasoning models return their thinking in `message.reasoning_content` and the answer in `content`. Images go in the message as `{"type":"image_url","image_url":{"url":"data:image/png;base64,..."}}` (`gemma4:12b`, `qwen3-vl:8b`).
+Reasoning models return their thinking in `message.reasoning_content` and the answer in `content`. Clients that break on `reasoning_content` in streamed chunks (they show `undefined`) can use `gemma4:12b-chat`: the same weights with `reasoning_effort: none`, faster. Images go in the message as `{"type":"image_url","image_url":{"url":"data:image/png;base64,..."}}` (`gemma4:12b`, `qwen3-vl:8b`).
 
 ### Embeddings
 

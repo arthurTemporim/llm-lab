@@ -69,23 +69,23 @@ Default host ports (each is a `*_PORT` variable in the module's `.env`). From an
 | `postgres` | `postgresql://localhost:5432` | `pgvector/pgvector:0.8.7-pg17` | [common-services](modules/common-services/README.md) |
 | `redis` | `redis://localhost:6380` | `8.10.3` | [common-services](modules/common-services/README.md) |
 | `garage` (S3 API) | http://localhost:9100 | `v2.5.0` | [common-services](modules/common-services/README.md) |
-| `ollama` | http://localhost:11434 | `0.40.12` | [ollama](modules/ollama/README.md) |
+| `ollama` | http://localhost:11434 | `0.40.26` | [ollama](modules/ollama/README.md) |
 | `localai` | http://localhost:8080 | `v4.12.1` | [localai](modules/localai/README.md) |
 | `vllm` | http://localhost:8000 | `v0.32.0` | [vllm](modules/vllm/README.md) |
 | `docling` (API and UI at `/ui`) | http://localhost:5001 | manager built on `python:3.13.18-slim` | [docling](modules/docling/README.md) |
 | `docling-worker` | internal | docling-serve `v1.38.2` | [docling](modules/docling/README.md) |
-| `openwebui` | http://localhost:3000 | `v0.12.4` | [openwebui](modules/openwebui/README.md) |
+| `openwebui` | http://localhost:3000 | `v0.14.3` | [openwebui](modules/openwebui/README.md) |
 | `langflow` | http://localhost:7860 | `1.13.0` | [langflow](modules/langflow/README.md) |
 | `notebooks` | http://localhost:8888 | `quay.io/jupyter/minimal-notebook:2026-10-28` | [notebooks](modules/notebooks/README.md) |
-| `litellm` (API, UI at `/ui`) | http://localhost:4000 | `v1.106.5` | [litellm](modules/litellm/README.md) |
-| `litellm-prometheus` | http://localhost:9090 | `v3.15.1` | [litellm](modules/litellm/README.md) |
+| `litellm` (API, UI at `/ui`) | http://localhost:4000 | `v1.115.1` | [litellm](modules/litellm/README.md) |
+| `litellm-prometheus` | http://localhost:9090 | `v3.17.0` | [litellm](modules/litellm/README.md) |
 | `langfuse-web` | http://localhost:3001 | `4.71` | [langfuse](modules/langfuse/README.md) |
 | `langfuse-worker` | http://127.0.0.1:3030 (admin only) | `4.71` | [langfuse](modules/langfuse/README.md) |
 | `langfuse-clickhouse` | internal | `25.12` | [langfuse](modules/langfuse/README.md) |
 | `hatchet-lite` (dashboard) | http://localhost:8889 | `v0.114.2` | [hatchet](modules/hatchet/README.md) |
 | `hatchet-lite` (gRPC for workers) | `localhost:7077` | `v0.114.2` | [hatchet](modules/hatchet/README.md) |
 | `temporal` (gRPC for clients and workers) | `localhost:7233` | `temporalio/server:1.32.4` | [temporal](modules/temporal/README.md) |
-| `temporal-ui` | http://localhost:8233 | `temporalio/ui:2.60.1` | [temporal](modules/temporal/README.md) |
+| `temporal-ui` | http://localhost:8233 | `temporalio/ui:2.61.0` | [temporal](modules/temporal/README.md) |
 
 ## How it fits together
 

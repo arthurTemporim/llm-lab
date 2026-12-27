@@ -55,7 +55,23 @@ models:
     model_info: { mode: evaluation }
 
 # Non-Ollama models (LocalAI, vLLM, cloud), copied as-is into model_list.
-extra_models: []
+extra_models:
+  # gemma4:12b without thinking: for clients that break on reasoning_content
+  # in streamed chunks (they get "undefined" in the text). Same weights, faster.
+  - model_name: gemma4:12b-chat
+    litellm_params:
+      model: ollama_chat/gemma4:12b
+      api_base: http://ollama:11434
+      reasoning_effort: none
+      num_ctx: 16384
+      max_tokens: 8192
+      keep_alive: 15m
+      timeout: 300
+      num_retries: 2
+    model_info:
+      mode: chat
+      supports_vision: true
+      supports_function_calling: true
 #  - model_name: qwen-vllm
 #    litellm_params:
 #      model: openai/Qwen/Qwen3-8B
