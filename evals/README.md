@@ -4,6 +4,8 @@ Evaluations of the models served by the LiteLLM gateway, built on [DeepEval](htt
 
 The evals only call the gateway (`/v1/chat/completions`, `/v1/embeddings`, `/v1/systemone`), so they work with any model registered in LiteLLM. They load models into Ollama, so run them when the GPU is free.
 
+**To choose a model, start with [bench/](bench/README.md)**: every model, quality, speed and hardware, in under 10 minutes and with nothing to install.
+
 ## Setup
 
 ```sh

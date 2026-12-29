@@ -31,6 +31,12 @@ models:
     litellm_params: { keep_alive: 3m }
   llama3.2:3b:              # no thinking, short answers
     litellm_params: { max_tokens: 4096 }
+  gemma4:12b-it-qat:        # same 12B, trained for 4-bit, about 0.8 GB smaller
+    litellm_params: { keep_alive: 15m }
+  qwen3.5:9b:               # vision and documents
+    litellm_params: { keep_alive: 5m }
+  bonsai-2.5:27b:           # ternary Qwen3.8-27B, imported by hand (see scripts/ollama_pull_model.sh)
+    litellm_params: { keep_alive: 5m }
 
   # ---- Embeddings
   qwen3-embedding:8b:
@@ -51,6 +57,15 @@ models:
     litellm_params: { keep_alive: 15m }
     model_info: { mode: evaluation }
   nimble:9b:                # 8K token context, rarely used: short keep_alive
+    litellm_params: { keep_alive: 2m }
+    model_info: { mode: evaluation }
+  nimble:9b-q4_K_M:         # same model in 5.6 GB, small enough for the Tesla P4
+    litellm_params: { keep_alive: 15m }
+    model_info: { mode: evaluation }
+  nimble-v3:9b-q4_K_M:      # 32K token context, CC BY-NC 4.0 (non-commercial)
+    litellm_params: { keep_alive: 15m }
+    model_info: { mode: evaluation }
+  nemotron-3.5-decision:8b: # text only, 8.9 GB. Needs num_batch 4096 set in Ollama (see scripts/ollama_pull_model.sh)
     litellm_params: { keep_alive: 2m }
     model_info: { mode: evaluation }
 
