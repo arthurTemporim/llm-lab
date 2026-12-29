@@ -80,11 +80,11 @@ Edit `modules/litellm/.env` (created by `make create-envs` from `example.env`), 
 | `UI_USERNAME` / `UI_PASSWORD` | `${LAB_USER}` (global) / generated | Admin UI login |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | from the global `common-services/.env` | Used when the Langfuse callback is enabled |
 
-Model settings are in `models.yaml` (see [Models](#models)). Prometheus scrape config is `prometheus.yml`.
+Model settings are in `models.yaml` (see [Models](#models)). Prometheus scrape config is `prometheus.yml`. `models.yaml` enables the `prometheus` callback and serves `/metrics` without a key (`require_auth_for_metrics_endpoint: false`), the same data Prometheus shows on its own port.
 
 Request and response bodies are shown in the UI Logs page (`general_settings: { store_prompts_in_spend_logs: true }` in `models.yaml`). They are stored in the `litellm` database; set it to `false` to stop storing prompts.
 
-Langfuse tracing: add `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST=http://langfuse-web:3000` to `.env`, and `litellm_settings: { success_callback: ["langfuse"] }` to `models.yaml`.
+Langfuse tracing: add `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST=http://langfuse-web:3000` to `.env`, and uncomment `success_callback: ["langfuse"]` under `litellm_settings` in `models.yaml`.
 
 ## Connections
 

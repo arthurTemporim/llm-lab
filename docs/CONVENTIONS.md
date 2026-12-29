@@ -19,7 +19,7 @@ The rules every module, script and doc in llm-lab follows: naming, Compose, env 
 | Global variable | `LAB_*` for lab-wide values, `<SERVICE>_HOST`/`_URL`/`_PORT` for shared services | `LAB_PUBLIC_HOST`, `POSTGRES_URL`, `OLLAMA_URL` | |
 | Postgres database, Garage bucket | the module name | `litellm`, `langfuse` | |
 | Script | `<module>_<action>.sh` for one module, `<verb>_<noun>.sh` for the repo | `ollama_pull_model.sh`, `check_env.sh` | |
-| Doc in `docs/` | `UPPER_SNAKE.md` | `MODEL_EVAL_REPORT.md` | |
+| Doc in `docs/` | `UPPER_SNAKE.md` | `CONFIGURATIONS.md` | |
 
 Exceptions:
 
@@ -65,7 +65,7 @@ All docs are in English and short: lead with what the reader needs, skip the obv
 | Add or remove a module | `README.md` module and Services tables, [MODULES.md](MODULES.md), [CONFIGURATIONS.md](CONFIGURATIONS.md), [ARCHITECTURE.md](ARCHITECTURE.md) if it adds a dependency, `CLAUDE.md` if a rule changes |
 | A link between modules or a global value | both modules' `Connections`, [CONFIGURATIONS.md](CONFIGURATIONS.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Models served (Ollama, LiteLLM, vLLM) | [MODELS.md](MODELS.md) |
-| Eval code or results | `evals/README.md`, [MODEL_EVAL_REPORT.md](MODEL_EVAL_REPORT.md) |
+| Eval code or results | `evals/README.md`, `evals/bench/README.md`, `evals/bench/REPORT.md` |
 | Make targets | `README.md` Makefile section, `make help` |
 | A rule in this file | this file, `CLAUDE.md` and `.claude/agents` if they repeat it |
 

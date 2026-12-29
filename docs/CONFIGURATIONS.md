@@ -30,7 +30,6 @@ Most shared values are set once in the global `common-services/.env` (see above)
 | Database names | `POSTGRES_DATABASES` in `common-services/.env` and the database in each module's URL |
 | Langfuse port and public URL | both in `langfuse/.env` |
 | Hatchet public host and ports | `LAB_PUBLIC_HOST` (or `HATCHET_PUBLIC_HOST`), `HATCHET_PORT`, `HATCHET_GRPC_PORT` and the URL clients use; tokens created before a change keep the old gRPC address; run `make hatchet-token ARGS=--force` |
-| Evals key | `LITELLM_API_KEY` in `evals/.env` equals `LITELLM_MASTER_KEY` in `litellm/.env` (synced by `make configure`) |
 | LocalAI API key | `localai/.env` and its clients (LiteLLM, Open WebUI), set in their UIs |
 
 ## Secrets

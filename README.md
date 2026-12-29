@@ -31,7 +31,7 @@ A self-hosted, modular lab to try LLM models, tools and services on your own mac
 | [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | follow the naming, Compose, env, integration and docs rules |
 | [docs/CONFIGURATIONS.md](docs/CONFIGURATIONS.md) | learn how configuration, secrets, GPU/CPU and upgrades work |
 | [docs/MODELS.md](docs/MODELS.md) | see the models served through LiteLLM, their settings, links and when to use each |
-| [docs/MODEL_EVAL_REPORT.md](docs/MODEL_EVAL_REPORT.md) | compare the chat, embedding and decision models (results of [evals/](evals/README.md)) |
+| [evals/bench/REPORT.md](evals/bench/REPORT.md) | compare every served model: quality, speed and hardware (results of [evals/bench/](evals/bench/README.md)) |
 | [evals/bench/REPORT.md](evals/bench/REPORT.md) | choose a model: quality, speed, hardware use and limits of each one ([benchmark](evals/bench/README.md), under 10 minutes) |
 | [CLAUDE.md](CLAUDE.md) | give AI coding agents the project's conventions, gotchas, sub-agents and skills |
 
@@ -97,7 +97,7 @@ modules/
   common-services/   shared Postgres, Redis, Garage + the network (start first)
   <module>/          docker-compose.yml, example.env, optional Dockerfile and README
 scripts/             helper scripts used by the Makefile (`lab.py` is the setup orchestrator)
-evals/               DeepEval model evaluations (python, own virtualenv)
+evals/               model evals and their shared datasets
   bench/             benchmark of every served model in under 10 minutes (stdlib only)
 docs/                architecture, modules, configuration
 Makefile             single entry point (run `make help`)

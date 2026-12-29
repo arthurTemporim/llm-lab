@@ -1,6 +1,6 @@
 # Models
 
-The models served through the LiteLLM gateway (backed by Ollama): what each one is for, how it is configured, and how to call it. Measured comparisons are in [MODEL_EVAL_REPORT.md](MODEL_EVAL_REPORT.md) (run by [evals/](../evals/README.md)). Pull them with `scripts/ollama_pull_model.sh`; the LiteLLM settings are in `modules/litellm/models.yaml`.
+The models served through the LiteLLM gateway (backed by Ollama): what each one is for, how it is configured, and how to call it. Measured comparisons are in [evals/bench/REPORT.md](../evals/bench/REPORT.md) (run by [evals/bench/](../evals/bench/README.md)). Pull them with `scripts/ollama_pull_model.sh`; the LiteLLM settings are in `modules/litellm/models.yaml`.
 
 - **Gateway:** LiteLLM ([version](../modules/litellm/README.md#overview)) at `http://<host>:4000`. Models are registered from Ollama at startup (`litellm-init`).
 - **Backend:** Ollama ([version](../modules/ollama/README.md#overview)) on a server with an RTX 3060 (12 GB) + Tesla P4 (8 GB) = about 20 GB of VRAM, 48 GB RAM.
@@ -27,7 +27,7 @@ The models served through the LiteLLM gateway (backed by Ollama): what each one 
 | `nimble-v3:9b-q4_K_M` | decision (classifier) | 5.6 GB | 32K tokens | Long inputs; non-commercial license (CC BY-NC 4.0) | [Ollama](https://ollama.com/library/nimble-v3) |
 | `nemotron-3.5-decision:8b` | decision (classifier), text only | 8.9 GB | 8K tokens (model: 128K) | Comparison; uses both GPUs | [Ollama](https://ollama.com/library/nemotron-3.5-decision) |
 
-Other references: [LiteLLM decision API](https://docs.litellm.ai/docs/decisions), [Ollama 0.35 release (`/v1/systemone`)](https://github.com/ollama/ollama/releases/tag/v0.35.0), [Ollama FAQ (concurrency, memory)](https://docs.ollama.com/faq), [DeepEval](https://deepeval.com/).
+Other references: [LiteLLM decision API](https://docs.litellm.ai/docs/decisions), [Ollama 0.35 release (`/v1/systemone`)](https://github.com/ollama/ollama/releases/tag/v0.35.0), [Ollama FAQ (concurrency, memory)](https://docs.ollama.com/faq).
 
 ## Which model to use
 
@@ -54,7 +54,7 @@ Other references: [LiteLLM decision API](https://docs.litellm.ai/docs/decisions)
 - **`nimble:9b`** when inputs are longer (up to about 6,000 words) or accuracy matters most (94% on the same tickets, two more cases right).
 - **`nimble:9b-q4_K_M`** is gollum's production classifier: 82.9% against 80.0% for `nimble:9b` on 516 rows with production settings. It stays loaded on the Tesla P4 while `gemma4:12b` uses the RTX 3060, but is about 3 times slower there (12 s against 4 s per batch of 14 questions). On a 140-row sample with shorter prompts, where both scored 66% to 72%, `nimble-v3:9b-q4_K_M` scored 63.6% and `nemotron-3.5-decision:8b` 66.4%.
 - **`nemotron-3.5-decision:8b`** needs `num_batch` 4096 set in Ollama: with the default (512), longer prompts fail with a misleading context length error. A new pull resets it.
-- They also work as fast judges for yes/no checks ("does the answer say 1899?"): in the evals `tev1:4b` ruled correctly on 82 of 84 test answers in about 0.2 s each when each question covered one fact. It is weak on answers that say "the context does not contain this". Verify on your own data first.
+- They also work as fast judges for yes/no checks ("does the answer say 1899?"): in an earlier judge test `tev1:4b` ruled correctly on 82 of 84 test answers in about 0.2 s each when each question covered one fact. It is weak on answers that say "the context does not contain this". Verify on your own data first.
 - Do not use them to generate text. Include a "none of the above" option and use `confidence` as a threshold to send doubtful cases to a chat model or a person.
 
 ## Configuration
@@ -149,4 +149,4 @@ curl http://localhost:4000/v1/systemone \
 
 - **`typesafe/` provider:** LiteLLM's docs recommend `bespoke` for Nimble, but v1.105.1 does not list it. `typesafe/` with Ollama as `api_base` works here but is not the documented path. Check again after a LiteLLM upgrade.
 - **Removed on purpose:** `llama3.2-vision:11b` (Ollama 0.40.5 cannot load the `mllama` architecture) and the duplicate `llama3.2:latest` (same digest as `llama3.2:3b`; the Ollama copy shares the same blob).
-- **Not covered by the evals:** tool calling, long-context quality and the decision `score` question type.
+- **Not covered by the benchmark:** the decision `score` question type and contexts above about 8K tokens.
