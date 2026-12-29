@@ -19,6 +19,7 @@ Read the relevant file before changing a module. Don't guess commands, ports or 
 - `modules/<name>/`: one self-contained Compose project per technology (`docker-compose.yml`, `example.env`, optional `Dockerfile`, `README.md`)
 - `modules/common-services/`: Postgres+pgvector, Redis, Garage (S3). Creates the `lang` network, which every other module uses as `external: true`
 - `evals/`: DeepEval model evaluations against the LiteLLM gateway (results in `docs/MODEL_EVAL_REPORT.md`)
+- `evals/bench/`: quality, speed and hardware benchmark of every served model, under 10 minutes (results in `evals/bench/REPORT.md`)
 - `.claude/agents/`, `.claude/skills/`: sub-agents and skills (see Delegation)
 
 ## Delegation
