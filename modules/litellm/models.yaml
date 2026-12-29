@@ -99,6 +99,11 @@ extra_models:
 general_settings:
   store_prompts_in_spend_logs: true
 
-# Langfuse tracing: add the LANGFUSE_* keys to .env and uncomment.
-# litellm_settings:
-#   success_callback: ["langfuse"]
+litellm_settings:
+  # Serves /metrics for the litellm-prometheus container. Without it /metrics is 404.
+  callbacks: ["prometheus"]
+  # /metrics asks for a LiteLLM key by default, and Prometheus has none (it got 401).
+  # The same data is already on LITELLM_PROMETHEUS_PORT without auth: keep both ports off the internet.
+  require_auth_for_metrics_endpoint: false
+  # Langfuse tracing: add the LANGFUSE_* keys to .env and uncomment.
+  # success_callback: ["langfuse"]
