@@ -112,7 +112,7 @@ yaml() {
 evals() {
   has python3 || { skip "evals (python3 not installed)"; return; }
   # Parse only: py_compile would write __pycache__ into evals/
-  step "evals syntax" python3 -I -c 'import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]' evals/*.py
+  step "evals syntax" python3 -I -c 'import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]' evals/bench/*.py
 }
 
 [ "$#" -eq 0 ] && set -- all

@@ -176,16 +176,13 @@ def apply_gpu(modules: list[str], dry_run: bool = False) -> None:
 
 
 def sync_evals() -> None:
-    """evals/.env from its example, with the LiteLLM master key (create-envs does not cover evals/)."""
+    """evals/.env from its example, pointing at the local gateway (create-envs does not cover evals/)."""
     env, example = EVALS_DIR / ".env", EVALS_DIR / "example.env"
     litellm = read_env(MODULES_DIR / "litellm" / ".env")
     if not env.is_file():
         shutil.copyfile(example, env)
         set_env(env, "LITELLM_BASE_URL", f"http://localhost:{litellm.get('LITELLM_PORT', '4000')}")
         log(f"evals: created {rel(env)}")
-    key = litellm.get("LITELLM_MASTER_KEY", "")
-    if key and "CHANGE_ME" not in key and set_env(env, "LITELLM_API_KEY", key):
-        log("evals: LITELLM_API_KEY set to LITELLM_MASTER_KEY")
 
 
 def add_missing_vars(module: str) -> list[str]:
@@ -286,7 +283,7 @@ def summary(selected: list[str]) -> None:
     if "hatchet" in selected:
         print(f"  Hatchet workers: HATCHET_CLIENT_* in {rel(GLOBAL_ENV)} "
               f"(outside Docker use HATCHET_CLIENT_HOST_PORT={host}:<HATCHET_GRPC_PORT>)")
-    print(f"  evals: {rel(EVALS_DIR / '.env')} is ready (see evals/README.md)")
+    print(f"  evals: {rel(EVALS_DIR / '.env')} is ready (set BENCH_API_KEY, see evals/bench/README.md)")
 
 
 def select_modules(arg: str, all_modules: list[str], core: list[str]) -> list[str]:

@@ -2,7 +2,7 @@
 
 Compares every model served by the LiteLLM gateway (quality, speed and hardware use) in **under 10 minutes**, to answer three questions: which model is best, which one is worth using, and where does each one fail. The latest results are in [REPORT.md](REPORT.md).
 
-It complements the DeepEval suites in the [parent folder](../README.md): there is no judge model and nothing to install (Python 3.10+, standard library only). Every answer is checked by code, so a run costs only the time of the models themselves.
+There is no judge model and nothing to install (Python 3.10+, standard library only). Every answer is checked by code, so a run costs only the time of the models themselves.
 
 ## Setup
 
